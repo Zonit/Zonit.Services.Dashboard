@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.Razor">
 
   <PropertyGroup>
-    <!-- net11-only — the 11.x line tracks Zonit.Extensions.Website 11.x; the 10.x line stays on net10.0. -->
+    <!-- net11-only — the 11.x line tracks Zonit.Extensions.Website 11.x; the 10.x line stays on .NET 10. -->
     <TargetFramework>net11.0</TargetFramework>
 
     <!--
