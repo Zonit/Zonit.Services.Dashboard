@@ -28,8 +28,8 @@ A modern, modular administration panel framework for Blazor with **full AOT/Trim
 
 ## Requirements
 
-- .NET 8, .NET 9 or .NET 10
-- MudBlazor 8+
+- .NET 11 (`net11.0`; the 10.x packages remain the line for `net10.0`)
+- MudBlazor 9.15+
 
 ---
 

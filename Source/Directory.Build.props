@@ -57,10 +57,9 @@
     <EnableTrimAnalyzer>true</EnableTrimAnalyzer>
   </PropertyGroup>
   
-  <!-- Language settings -->
+  <!-- Language settings. No LangVersion: net11.0 defaults to C# 15. -->
   <PropertyGroup>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <LangVersion>latest</LangVersion>
   </PropertyGroup>
 </Project>

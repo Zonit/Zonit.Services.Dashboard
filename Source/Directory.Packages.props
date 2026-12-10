@@ -6,20 +6,20 @@
     <!-- Version -->
     <!--
       Versioning policy: track .NET major version, in lockstep with Zonit.Extensions.
-      Currently aligned with .NET 10.
+      Currently aligned with .NET 11 (net11.0 only). The 10.x line stays on net10.0.
 
-      AssemblyVersion stays frozen at 10.0.0.0 for the whole 10.x line so preview churn
+      AssemblyVersion stays frozen at 11.0.0.0 for the whole 11.x line so preview churn
       never forces binding redirects on consumers; FileVersion tracks the preview number
       (binding-neutral) so two preview DLLs stay distinguishable to Explorer / crash triage.
 
       Both are written out literally rather than derived from $(Version) — AssemblyVersion
-      and FileVersion take a four-part NUMERIC version, so "10.0.0-preview.11" is not a legal
+      and FileVersion take a four-part NUMERIC version, so "11.0.0-preview.1" is not a legal
       value for them. The previous <AssemblyVersion>$(Version)</AssemblyVersion> only ever
       worked because $(Version) was the plain 0.1.63 it was left at.
     -->
-    <Version>10.0.0-preview.33</Version>
-    <AssemblyVersion>10.0.0.0</AssemblyVersion>
-    <FileVersion>10.0.0.33</FileVersion>
+    <Version>11.0.0-preview.1</Version>
+    <AssemblyVersion>11.0.0.0</AssemblyVersion>
+    <FileVersion>11.0.0.1</FileVersion>
     <!-- Package Output -->
     <PackageOutputPath>$(MSBuildThisFileDirectory)..\Packages</PackageOutputPath>
     <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
@@ -47,46 +47,57 @@
 
   <!-- Common Dependencies -->
   <ItemGroup>
-    <PackageVersion Include="Microsoft.AspNetCore.Http.Abstractions" Version="2.3.11" />
-    <PackageVersion Include="MudBlazor" Version="9.8.0" />
-    <PackageVersion Include="MudBlazor.Translations" Version="3.4.0" />
+    <PackageVersion Include="MudBlazor" Version="9.15.0" />
     <!--
-      preview.16 is a HARD MINIMUM, not a courtesy bump: Components/DashboardApp.cs derives from
-      Zonit.Extensions.Website.AppBase, and that type does not exist before .16. Verified by
-      building this project standalone (-p:IsZonitSdkWorkspace=false) against each pin — .13 fails
-      with CS0246 'AppBase', and the type is absent from the .13, .14 and .15 assemblies alike.
-
-      Earlier floor, still in force: the dashboard ships /401, /403, /404 and /500 pages, dead in
-      Production before the preview.11 kernel fix (UseStatusCodePagesWithReExecute was registered
-      only in the Development branch, so a 404 outside Development returned an empty body).
+      Newest stable. It ships net8.0/net9.0/net10.0 assets and no net11.0 one; NuGet picks the
+      net10.0 asset for a net11.0 project, which is forward compatible (plain resource strings
+      over MudBlazor's localization interface, no framework-specific code).
+    -->
+    <PackageVersion Include="MudBlazor.Translations" Version="3.7.0" />
+    <!--
+      11.0.0-preview.1 is the floor because the 11.x packages move in lockstep: this package is
+      built and tested against the net11.0 build of the Website kernel, never against a 10.x one.
+      The two reasons the 10.x line had a floor are both inside it: Components/DashboardApp.cs
+      derives from Zonit.Extensions.Website.AppBase (absent before 10.0.0-preview.16, CS0246
+      'AppBase'), and the dashboard's /401, /403, /404 and /500 pages need the kernel fix from
+      10.0.0-preview.11 (UseStatusCodePagesWithReExecute was registered only in the Development
+      branch, so a 404 outside Development returned an empty body).
 
       Publishing the matching Zonit.Extensions release is therefore a prerequisite for publishing
       this package. Inside the SDK workspace these pins are BYPASSED in favour of the source-side
       ProjectReference, so an ordinary local build does not tell you whether they resolve — to
       exercise them, build with -p:IsZonitSdkWorkspace=false.
     -->
-    <PackageVersion Include="Zonit.Extensions.Website" Version="10.0.0-preview.26" />
-    <PackageVersion Include="Zonit.Extensions.Website.MudBlazor" Version="10.0.0-preview.26" />
+    <PackageVersion Include="Zonit.Extensions.Website" Version="11.0.0-preview.1" />
+    <PackageVersion Include="Zonit.Extensions.Website.MudBlazor" Version="11.0.0-preview.1" />
     <!--
-      Zonit.Messaging is on the 10.x line too — these sat at 1.1.0, a version this package has
-      not built against for a while. It never surfaced because the workspace substitutes a
-      ProjectReference and the packed nuspec then reports the referenced project's version
-      (10.0.0-preview.2), so the pin below is only ever consulted by a standalone build.
+      Zonit.Messaging moves to 11.x in lockstep too. The workspace substitutes a ProjectReference
+      for Tasks.Abstractions and the packed nuspec then reports the referenced project's version,
+      so the Tasks.Abstractions pin is only ever consulted by a standalone build.
+
+      Zonit.Services.EventMessage is referenced by nothing in this repository, and no package of
+      that id is produced any more (nuget.org stops at 1.1.8; Zonit.Messaging.* replaced it).
+      Central Package Management tolerates an unused pin, so it does no harm, but it is a
+      candidate for removal rather than a dependency.
     -->
-    <PackageVersion Include="Zonit.Services.EventMessage" Version="10.0.0-preview.2" />
-    <PackageVersion Include="Zonit.Messaging.Tasks.Abstractions" Version="10.0.0-preview.2" />
+    <PackageVersion Include="Zonit.Services.EventMessage" Version="11.0.0-preview.1" />
+    <PackageVersion Include="Zonit.Messaging.Tasks.Abstractions" Version="11.0.0-preview.1" />
   </ItemGroup>
   <!--
     Shared-framework assemblies, pinned only because Central Package Management requires a version
     for every PackageReference. They are a FLOOR, not a choice about what runs: an ASP.NET Core
     host already carries these, and NuGet takes the highest version in the graph regardless.
 
-    No TargetFramework condition, because there is one target. The net8.0 and net9.0 blocks that
-    used to sit here were dead the moment this package went net10-only — never evaluated, but still
-    read as multi-targeting by anything scanning the file, which is why dotnet-update-report.json
-    still lists a "FrameworksSet" of three.
+    No Microsoft.AspNetCore.Http.Abstractions any more. It was pinned to the 2.3.x line — the old
+    netstandard2.0 package from before ASP.NET Core became a shared framework — and was never what
+    ran: Zonit.Extensions.Website carries a FrameworkReference to Microsoft.AspNetCore.App, which
+    flows to this package, and the framework's own Microsoft.AspNetCore.Http.Abstractions wins
+    conflict resolution over the 2.x assembly. The package only added a stale netstandard2.0
+    dependency to every consumer's graph.
+
+    No TargetFramework condition, because there is one target (net11.0).
   -->
   <ItemGroup>
-    <PackageVersion Include="Microsoft.AspNetCore.Components.Web" Version="10.0.10" />
+    <PackageVersion Include="Microsoft.AspNetCore.Components.Web" Version="11.0.1" />
   </ItemGroup>
 </Project>
