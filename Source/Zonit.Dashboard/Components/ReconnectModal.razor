@@ -1,0 +1,49 @@
+@*
+    Reconnect UI for the dashboard's interactive server circuit.
+
+    The .NET 10+ pattern from the Blazor Web App template (dotnet new blazor, Components/Layout/
+    ReconnectModal.razor): a native <dialog id="components-reconnect-modal">. When blazor.web.js
+    finds an element with that id it stops drawing its own modal and instead puts a state class on
+    this one (components-reconnect-show / -retrying / -failed / -rejected / -paused /
+    -resume-failed / -hide) and raises "components-reconnect-state-changed" on it. The collocated
+    ReconnectModal.razor.js opens and closes the dialog from those events and wires the buttons to
+    Blazor.reconnect() / Blazor.resumeCircuit(). The styles — which text is visible in which state,
+    and the dashboard's look — are the "Reconnect dialog" section of wwwroot/dashboard.css, not a
+    collocated .razor.css: a scoped bundle from this RCL would put the package name into a URL
+    every page loads (see the note there).
+
+    Rendered once at the end of <body>, statically, through
+    DocumentOptions.AddBodyEndComponent<ReconnectModal>() in DashboardSiteOptions. It must live in
+    the document shell, not a layout: it has to survive layout changes and exist before the first
+    disconnect. Stateless, no DI. blazor.web.js looks the dialog up lazily, on the first
+    disconnect, so rendering it after the framework script (where AppBase puts body-end
+    components) is fine.
+
+    The module URL is base-relative, exactly as the template's. The dashboard mounts with
+    Cultures.Strategy = None, so <base href> is the mount and the request lands on the mount's own
+    MapStaticAssets; the RCL serves it from _content/ui (StaticWebAssetBasePath), and Assets[]
+    turns the key into the fingerprinted file name.
+*@
+@namespace Zonit.Dashboard.Components
+
+<script type="module" src="@Assets["_content/ui/Components/ReconnectModal.razor.js"]"></script>
+
+<dialog id="components-reconnect-modal" data-nosnippet>
+    <div class="reconnect-spinner" aria-hidden="true"></div>
+    <p class="reconnect-title components-reconnect-first-attempt-visible">Reconnecting...</p>
+    <p class="reconnect-detail components-reconnect-repeated-attempt-visible">
+        Next attempt in <span id="components-seconds-to-next-attempt"></span> s
+    </p>
+    <p class="reconnect-title components-reconnect-failed-visible">Reconnection failed</p>
+    <p class="reconnect-title components-reconnect-rejected-visible">Connection rejected</p>
+    <p class="reconnect-title components-pause-visible">Session paused</p>
+    <p class="reconnect-title components-resume-failed-visible">Failed to resume the session</p>
+    <div class="reconnect-actions">
+        <button id="components-reconnect-button" type="button"
+                class="reconnect-button components-reconnect-failed-visible">Retry</button>
+        <button id="components-resume-button" type="button"
+                class="reconnect-button components-pause-visible components-resume-failed-visible">Resume</button>
+        <button id="components-reload-button" type="button"
+                class="reconnect-button reconnect-button-secondary components-reconnect-failed-visible components-reconnect-rejected-visible components-resume-failed-visible">Reload page</button>
+    </div>
+</dialog>

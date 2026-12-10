@@ -131,10 +131,12 @@ public class DashboardSiteOptions : SiteOptions
             .AddStylesheet("_content/ui/dashboard.css")
             .AddScript("_content/MudBlazor/MudBlazor.min.js")
             .AddHeadComponent<Components.DashboardHead>()
-            // Branded reconnect modal. Blazor Server's framework JS toggles the
-            // #components-reconnect-modal classes; this component only supplies the DOM and CSS
-            // so the indicator matches the dashboard chrome.
-            .AddBodyEndComponent<Components.Connection>();
+            // Branded reconnect dialog — the .NET 10+ ReconnectModal pattern from the Blazor Web
+            // App template. blazor.web.js finds <dialog id="components-reconnect-modal">, stops
+            // drawing its default modal and reports the circuit state to it; the component's
+            // collocated JS module opens the dialog and offers retry / resume / reload. In the
+            // document shell, not a layout, so it survives layout changes.
+            .AddBodyEndComponent<Components.ReconnectModal>();
 
         // Implicit dashboard chrome — always mounted first so consumer hooks may
         // augment but not displace it.

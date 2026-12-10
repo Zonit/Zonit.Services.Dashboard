@@ -1038,3 +1038,156 @@
     font-weight: 600;
     color: var(--mud-palette-text-primary);
 }
+
+/*
+    ── Reconnect dialog ─────────────────────────────────────────────────────────
+    Components/ReconnectModal.razor: the .NET 10+ <dialog id="components-reconnect-modal"> from
+    the Blazor Web App template, carrying the look of the overlay it replaced (Connection.razor):
+    a surface card with a spinner over the theme's page background, a primary action button.
+
+    Here rather than in a collocated ReconnectModal.razor.css on purpose. A scoped stylesheet in
+    this RCL is shipped as $(PackageId).bundle.scp.css and @import-ed from the host's styles.css,
+    so every page would reference "Zonit.Dashboard.bundle.scp.css" — exactly the framework name
+    StaticWebAssetBasePath keeps out of asset URLs. Every rule below is anchored on the dialog's
+    id, so the generic class names cannot reach anything else on the page.
+
+    blazor.web.js reports the circuit state by putting one class on the dialog:
+      show            first reconnect attempt                spinner + "Reconnecting..."
+      retrying        later attempts (show stays on)         + countdown
+      failed          automatic attempts used up             Retry / Reload page
+      rejected        server refused the circuit             page reloads (Reload page meanwhile)
+      paused          circuit paused                         Resume
+      resume-failed   resuming did not work                  Resume / Reload page
+      hide            back online                            dialog closed by the JS module
+*/
+
+/* A modal <dialog> sits in the top layer, above every MudBlazor overlay, so the old fixed
+   full-screen wrapper is gone. The browser centres it with margin: auto, which MudBlazor's reset
+   (* { margin: 0 }) cancels, so it is restated here. */
+#components-reconnect-modal {
+    margin: auto;
+    color: var(--mud-palette-text-primary, #1f2937);
+    border: 0;
+    border-radius: 12px;
+    padding: 32px;
+    min-width: min(320px, calc(100% - 2em));
+    max-width: min(480px, calc(100% - 2em));
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.25);
+    text-align: center;
+}
+
+/* MudBlazor.min.css styles the framework's own reconnect element:
+       #components-reconnect-modal { z-index: 9999 !important;
+                                     background-color: var(--mud-palette-background) !important }
+   On the old overlay that hit the full-screen wrapper; here it would hit the card. The card keeps
+   its surface colour, so this has to be !important too, with the extra type selector making it
+   win whatever order the two stylesheets load in. The z-index is harmless and left alone. */
+dialog#components-reconnect-modal {
+    background-color: var(--mud-palette-surface, #ffffff) !important;
+}
+
+/* The full-screen layer behind the card. The old stylesheet asked for translucent black + blur,
+   but MudBlazor's rule above overrode it, so what users actually saw was the theme's page
+   background, opaque, with the card on it. That is the look kept here. */
+#components-reconnect-modal::backdrop {
+    background-color: var(--mud-palette-background, #ffffff);
+}
+
+/* Template behaviour: while still retrying, or after giving up, stay on screen even if the dialog
+   was closed. The JS module cancels Escape, but Chrome closes a modal dialog on Escape anyway when
+   the page has had no user activation. Centred and without the backdrop, at the z-index MudBlazor
+   forces on this id anyway. */
+#components-reconnect-modal.components-reconnect-retrying:not([open]),
+#components-reconnect-modal.components-reconnect-failed:not([open]) {
+    display: block;
+    position: fixed;
+    inset: 0;
+    height: fit-content;
+    margin: auto;
+    z-index: 9999;
+}
+
+#components-reconnect-modal .reconnect-spinner {
+    width: 48px;
+    height: 48px;
+    margin: 0 auto 16px;
+    border-radius: 50%;
+    border: 3px solid var(--mud-palette-divider, rgba(0,0,0,0.12));
+    border-top-color: var(--mud-palette-primary, #7764e5);
+    animation: reconnect-spin 0.9s linear infinite;
+}
+
+@keyframes reconnect-spin {
+    to { transform: rotate(360deg); }
+}
+
+#components-reconnect-modal .reconnect-title {
+    font-size: 1.05rem;
+    font-weight: 600;
+    margin: 0 0 8px;
+}
+
+#components-reconnect-modal .reconnect-detail {
+    font-size: 0.875rem;
+    color: var(--mud-palette-text-secondary, #6b7280);
+    margin: 0 0 8px;
+}
+
+#components-reconnect-modal .reconnect-button {
+    padding: 8px 18px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--mud-palette-primary, #7764e5);
+    color: #ffffff;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+#components-reconnect-modal .reconnect-button:hover {
+    filter: brightness(1.1);
+}
+
+/* "Reload page" next to Retry / Resume: same shape, no fill, so the recovery action leads. */
+#components-reconnect-modal .reconnect-button-secondary {
+    background: transparent;
+    color: var(--mud-palette-primary, #7764e5);
+}
+
+/* State visibility. Everything state-specific is hidden until the matching class arrives; the
+   rules that reveal it add the state class, so they always outrank these. */
+#components-reconnect-modal .reconnect-spinner,
+#components-reconnect-modal .reconnect-actions,
+#components-reconnect-modal .components-reconnect-first-attempt-visible,
+#components-reconnect-modal .components-reconnect-repeated-attempt-visible,
+#components-reconnect-modal .components-reconnect-failed-visible,
+#components-reconnect-modal .components-reconnect-rejected-visible,
+#components-reconnect-modal .components-pause-visible,
+#components-reconnect-modal .components-resume-failed-visible {
+    display: none;
+}
+
+#components-reconnect-modal.components-reconnect-show .reconnect-spinner,
+#components-reconnect-modal.components-reconnect-retrying .reconnect-spinner,
+#components-reconnect-modal.components-reconnect-show .components-reconnect-first-attempt-visible,
+#components-reconnect-modal.components-reconnect-retrying .components-reconnect-first-attempt-visible,
+#components-reconnect-modal.components-reconnect-retrying .components-reconnect-repeated-attempt-visible,
+#components-reconnect-modal.components-reconnect-failed .components-reconnect-failed-visible,
+#components-reconnect-modal.components-reconnect-rejected .components-reconnect-rejected-visible,
+#components-reconnect-modal.components-reconnect-paused .components-pause-visible,
+#components-reconnect-modal.components-reconnect-resume-failed .components-resume-failed-visible {
+    display: block;
+}
+
+/* Actions only once automatic reconnection has stopped — while the spinner runs, a button would
+   race the runtime's own retry. */
+#components-reconnect-modal.components-reconnect-failed .reconnect-actions,
+#components-reconnect-modal.components-reconnect-rejected .reconnect-actions,
+#components-reconnect-modal.components-reconnect-paused .reconnect-actions,
+#components-reconnect-modal.components-reconnect-resume-failed .reconnect-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 12px;
+}

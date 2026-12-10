@@ -16,7 +16,7 @@ Cel: przenieść 100% funkcji UI ze starego Dashboardu do nowego (opartego na `Z
 | **A2** — Multi-layout (Empty / Minimal / Main) | 🚧 partial (brakuje Dashboard.Public — nieużywane) |
 | **A3** — Slot system w Website | ❎ skip (już mamy ekwiwalent w Zonit.Dashboard.Extensions; pivot na Website to oddzielny architektoniczny refaktor — odłożone) |
 | **A4** — Persistence + zero flicker | ✅ done |
-| **A5** — Connection UI | ✅ done (CSS + DOM shell nad domyślnym frameworkowym) |
+| **A5** — Connection UI | ✅ done — od 11.0.0 `ReconnectModal` (wzorzec .NET 10+ z szablonu Blazor Web App: `<dialog>` + moduł JS) |
 | **A6** — Errors via Website pipeline | ✅ done |
 | **B1** — Toast (MudBlazor adapter) | ✅ done |
 | **B2** — Common primitives | ✅ done |
@@ -28,7 +28,7 @@ Cel: przenieść 100% funkcji UI ze starego Dashboardu do nowego (opartego na `Z
 | **B8** — Culture switcher | ✅ done |
 | **B9** — TaskManager (toolbar + drawer + progress) | ✅ done (opt-in: `services.AddDashboardTaskManager()`) |
 | **B10** — Responsive + swipe + RTL | ✅ done |
-| **B11** — Connection UI razor | ✅ done |
+| **B11** — Connection UI razor | ✅ done (`Components/ReconnectModal.razor`) |
 | **B12** — NavItem/NavGroup props + Website error audit | ✅ done |
 
 ### Pliki utworzone / zmodyfikowane w tej sesji
@@ -56,8 +56,8 @@ Cel: przenieść 100% funkcji UI ze starego Dashboardu do nowego (opartego na `Z
 - `@/d:/GitVsCode/Zonit.Sdk/Source/Services/Zonit.Services.Dashboard/Source/Zonit.Dashboard/Components/Drawers/WorkspacePanel.razor`
 - `@/d:/GitVsCode/Zonit.Sdk/Source/Services/Zonit.Services.Dashboard/Source/Zonit.Dashboard/Components/Drawers/ProjectPanel.razor`
 - `@/d:/GitVsCode/Zonit.Sdk/Source/Services/Zonit.Services.Dashboard/Source/Zonit.Dashboard/Components/Drawers/TaskManagerPanel.razor`
-- `@/d:/GitVsCode/Zonit.Sdk/Source/Services/Zonit.Services.Dashboard/Source/Zonit.Dashboard/Components/Connection.razor`
-- `@/d:/GitVsCode/Zonit.Sdk/Source/Services/Zonit.Services.Dashboard/Source/Zonit.Dashboard/Components/DashboardApp.razor` — `<meta color-scheme>` + zero-flicker inline script + `<Connection />`
+- `@/d:/GitVsCode/Zonit.Sdk/Source/Services/Zonit.Services.Dashboard/Source/Zonit.Dashboard/Components/Connection.razor` — w 11.0.0 zastąpiony przez `ReconnectModal.razor` (+ `.razor.js`, style w `wwwroot/dashboard.css`)
+- `@/d:/GitVsCode/Zonit.Sdk/Source/Services/Zonit.Services.Dashboard/Source/Zonit.Dashboard/Components/DashboardApp.razor` — `<meta color-scheme>` + zero-flicker inline script + `<Connection />` (dziś: `AddBodyEndComponent<ReconnectModal>()` w `DashboardSiteOptions`)
 - `@/d:/GitVsCode/Zonit.Sdk/Source/Services/Zonit.Services.Dashboard/Source/Zonit.Dashboard/Components/Pages/NotFound.razor` — `/error/404` route alias
 - `@/d:/GitVsCode/Zonit.Sdk/Source/Services/Zonit.Services.Dashboard/Source/Zonit.Dashboard/Components/Pages/Errors/Unauthorized.razor`
 - `@/d:/GitVsCode/Zonit.Sdk/Source/Services/Zonit.Services.Dashboard/Source/Zonit.Dashboard/Components/Pages/Errors/Forbidden.razor`
@@ -195,7 +195,13 @@ modal — chcemy:
    `Blazor.defaultReconnectionHandler` przez JS interop.
 3. UI w `DashboardApp.razor` (NIE w layoucie — musi być w głównym shellu żeby przeżyć layout-change).
 
-Status: ❌ todo.
+Status: ✅ done (11.0.0), inaczej niż w punkcie 1. `Components/ReconnectModal.razor` to wzorzec z szablonu
+Blazor Web App (.NET 10+): `<dialog id="components-reconnect-modal" data-nosnippet>`, na którym
+`blazor.web.js` ustawia klasy stanów (show / retrying / failed / rejected / paused / resume-failed),
+oraz moduł `ReconnectModal.razor.js` nasłuchujący `components-reconnect-state-changed` i wołający
+`Blazor.reconnect()` / `Blazor.resumeCircuit()`. Wygląd przeniesiony ze starego `Connection.razor`
+(style w sekcji „Reconnect dialog” w `wwwroot/dashboard.css`). Renderowany w shellu dokumentu przez
+`AddBodyEndComponent<ReconnectModal>()` (punkt 3). Punkt 2 (`IConnectionState`) nie jest zrobiony.
 
 ### A6. Errors — w Website czy w Dashboard?
 
@@ -296,10 +302,11 @@ Każdy punkt = jedna sesja (zwykle ~1h pracy). Po każdym: build = 0/0 + smoke t
 - **Plik dotknięty**: `Source/Zonit.Dashboard/Components/Layouts/DashboardMainLayout.razor(.cs)`.
 - Aktywuje martwe opcje: `EnableSwipeGestures`, `RightDrawerWidth`, breakpointy.
 
-### B11. Connection / Reconnect UI ❌
+### B11. Connection / Reconnect UI ✅
 
 - Zależy od **A5**.
-- **Plik docelowy**: `Source/Zonit.Dashboard/Components/Connection.razor` + integracja w `DashboardApp.razor`.
+- **Plik**: `Source/Zonit.Dashboard/Components/ReconnectModal.razor` (+ `.razor.js`), rejestrowany w `Options/DashboardSiteOptions.cs`
+  przez `AddBodyEndComponent<ReconnectModal>()`. Zastąpił `Connection.razor` w 11.0.0.
 
 ### B12. Audit `Zonit.Extensions.Website` — Navigation + Errors ✅
 
