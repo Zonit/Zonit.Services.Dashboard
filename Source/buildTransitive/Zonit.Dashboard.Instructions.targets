@@ -136,19 +136,32 @@
         const string BEGIN = "<!-- ZONIT:dashboard START -->";
         const string END = "<!-- ZONIT:dashboard END -->";
 
+        // Another project of the same solution may be writing the same file in a parallel build: skip it,
+        // the next build writes it. Never fail the consumer's build over documentation.
         bool WriteIfChanged(string path, string text)
         {
-            string ex = System.IO.File.Exists(path) ? System.IO.File.ReadAllText(path) : null;
-            if (string.Equals(ex, text, System.StringComparison.Ordinal)) return false;
-            System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(path));
-            System.IO.File.WriteAllText(path, text);
-            return true;
+            try
+            {
+                string ex = System.IO.File.Exists(path) ? System.IO.File.ReadAllText(path) : null;
+                if (string.Equals(ex, text, System.StringComparison.Ordinal)) return false;
+                System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(path));
+                System.IO.File.WriteAllText(path, text);
+                return true;
+            }
+            catch (System.Exception e) when (e is System.IO.IOException || e is System.UnauthorizedAccessException)
+            {
+                Log.LogMessage(Microsoft.Build.Framework.MessageImportance.Low,
+                    "Zonit.Dashboard: skipped " + path + " (" + e.Message + ")");
+                return false;
+            }
         }
 
         bool Inject(string file, string content, string header)
         {
             string block = BEGIN + NL + content.Trim() + NL + END;
-            string ex = System.IO.File.Exists(file) ? System.IO.File.ReadAllText(file) : null;
+            string ex;
+            try { ex = System.IO.File.Exists(file) ? System.IO.File.ReadAllText(file) : null; }
+            catch (System.Exception e) when (e is System.IO.IOException || e is System.UnauthorizedAccessException) { return false; }
             string res;
             if (ex == null)
                 res = (string.IsNullOrEmpty(header) ? "" : header.Trim() + NL + NL) + block + NL;
@@ -206,9 +219,11 @@
         }
         else if (Editor == "cursor")
         {
+            // Descriptions are quoted: a summary holds ': ', which plain YAML rejects. Cursor reads globs as a raw
+            // comma-separated list, so those stay unquoted.
             string dir = System.IO.Path.Combine(ProjectRoot, ".cursor", "rules");
             ch |= WriteIfChanged(System.IO.Path.Combine(dir, "zonit-dashboard.mdc"),
-                "---" + NL + "description: Zonit.Dashboard: admin UI over the Website kernel; never hand-write App.razor or Routes.razor" +
+                "---" + NL + "description: \"Zonit.Dashboard: admin UI over the Website kernel; never hand-write App.razor or Routes.razor\"" +
                 NL + "alwaysApply: true" + NL + "---" + NL + NL + umbrella + NL);
             foreach (var d in Docs)
             {
@@ -216,7 +231,7 @@
                 if (string.IsNullOrEmpty(glob)) continue;
                 string src = d.GetMetadata("SourceFile");
                 if (!System.IO.File.Exists(src)) continue;
-                string front = "---" + NL + "description: " + d.GetMetadata("Summary") + NL +
+                string front = "---" + NL + "description: \"" + d.GetMetadata("Summary").Replace("\"", "'") + "\"" + NL +
                                "globs: " + glob + NL + "alwaysApply: false" + NL + "---" + NL + NL;
                 ch |= WriteIfChanged(
                     System.IO.Path.Combine(dir, "zonit-dash-" + d.GetMetadata("Area") + "-" + d.ItemSpec + ".mdc"),
@@ -340,7 +355,7 @@
 
     <Message Importance="high"
              Condition="'$(_ZonitDashChIndex)' == 'true' or '$(_ZonitDashChCursor)' == 'true' or '$(_ZonitDashChCopilot)' == 'true' or '$(_ZonitDashChClaude)' == 'true'"
-             Text="Zonit.Extensions: compiled AI instructions to '$(_ZonitDashRoot)$(ZonitDashInstructionsRoot)/dashboard/' for detected editors (Claude=$(_ZonitDashClaude), Cursor=$(_ZonitDashCursor), Copilot=$(_ZonitDashCopilot)). Override root with &lt;ZonitDashInstructionsAnchor&gt; / editors with &lt;ZonitDashEditors&gt; / disable with &lt;ZonitDashInstructions&gt;false&lt;/ZonitDashInstructions&gt;." />
+             Text="Zonit.Dashboard: compiled AI instructions to '$(_ZonitDashRoot)$(ZonitDashInstructionsRoot)/dashboard/' for detected editors (Claude=$(_ZonitDashClaude), Cursor=$(_ZonitDashCursor), Copilot=$(_ZonitDashCopilot)). Override root with &lt;ZonitDashInstructionsAnchor&gt; / editors with &lt;ZonitDashEditors&gt; / disable with &lt;ZonitDashInstructions&gt;false&lt;/ZonitDashInstructions&gt;." />
   </Target>
 
 </Project>
