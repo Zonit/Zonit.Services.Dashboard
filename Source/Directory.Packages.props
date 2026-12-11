@@ -35,7 +35,16 @@
     AI context delivery - ship the instruction docs and their MSBuild installer, so a consumer's
     assistant learns this package at build time. Same mechanism as Zonit.Extensions; see
     buildTransitive/Zonit.Dashboard.Instructions.targets.
+
+    buildTransitive\Zonit.Dashboard.targets is also the name the .NET 11 SDK gives the file it generates
+    for this Razor library's static web assets (an import of buildMultiTargeting\Zonit.Dashboard.targets),
+    and that file replaced the stub in the package: 11.0.0-preview.1 never installed the docs. The SDK's
+    file is turned off here and the stub imports buildMultiTargeting itself, so both still flow to
+    transitive consumers.
   -->
+  <PropertyGroup>
+    <StaticWebAssetsDisableProjectBuildTransitivePropsFileGeneration>true</StaticWebAssetsDisableProjectBuildTransitivePropsFileGeneration>
+  </PropertyGroup>
   <ItemGroup>
     <None Include="$(MSBuildThisFileDirectory)buildTransitive\Zonit.Dashboard.Instructions.targets"
           Pack="true" PackagePath="buildTransitive\Zonit.Dashboard.Instructions.targets" Visible="false" />

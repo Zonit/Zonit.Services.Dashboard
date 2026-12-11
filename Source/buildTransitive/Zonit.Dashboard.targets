@@ -32,4 +32,14 @@
   <Import Project="$(MSBuildThisFileDirectory)Zonit.Dashboard.Instructions.targets"
           Condition="'$(_ZonitDashInstallerSeen)' != 'true'" />
 
+  <!--
+    This file takes the place of the one the SDK generates for the static web assets under the same name
+    (see Directory.Packages.props), so it does that file's job too: hand on to buildMultiTargeting, which
+    imports build\, where the static web assets manifest is registered.
+  -->
+  <Import Project="$(MSBuildThisFileDirectory)..\buildMultiTargeting\Zonit.Dashboard.props"
+          Condition="Exists('$(MSBuildThisFileDirectory)..\buildMultiTargeting\Zonit.Dashboard.props')" />
+  <Import Project="$(MSBuildThisFileDirectory)..\buildMultiTargeting\Zonit.Dashboard.targets"
+          Condition="Exists('$(MSBuildThisFileDirectory)..\buildMultiTargeting\Zonit.Dashboard.targets')" />
+
 </Project>
