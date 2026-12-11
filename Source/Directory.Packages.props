@@ -17,9 +17,9 @@
       value for them. The previous <AssemblyVersion>$(Version)</AssemblyVersion> only ever
       worked because $(Version) was the plain 0.1.63 it was left at.
     -->
-    <Version>11.0.0-preview.1</Version>
+    <Version>11.0.0-preview.2</Version>
     <AssemblyVersion>11.0.0.0</AssemblyVersion>
-    <FileVersion>11.0.0.1</FileVersion>
+    <FileVersion>11.0.0.2</FileVersion>
     <!-- Package Output -->
     <PackageOutputPath>$(MSBuildThisFileDirectory)..\Packages</PackageOutputPath>
     <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
