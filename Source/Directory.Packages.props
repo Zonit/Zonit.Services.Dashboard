@@ -17,9 +17,9 @@
       value for them. The previous <AssemblyVersion>$(Version)</AssemblyVersion> only ever
       worked because $(Version) was the plain 0.1.63 it was left at.
     -->
-    <Version>11.0.0-preview.2</Version>
+    <Version>11.0.0-preview.3</Version>
     <AssemblyVersion>11.0.0.0</AssemblyVersion>
-    <FileVersion>11.0.0.2</FileVersion>
+    <FileVersion>11.0.0.3</FileVersion>
     <!-- Package Output -->
     <PackageOutputPath>$(MSBuildThisFileDirectory)..\Packages</PackageOutputPath>
     <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
@@ -64,7 +64,9 @@
     -->
     <PackageVersion Include="MudBlazor.Translations" Version="3.7.0" />
     <!--
-      11.0.0-preview.1 is the floor because the 11.x packages move in lockstep: this package is
+      11.0.0-preview.4 is the floor. Below preview.3 the MudBlazor inputs were in a package of another
+      name (Zonit.Extensions.Website.MudBlazor), and an app would get both. The 11.x packages also move in
+      lockstep: this package is
       built and tested against the net11.0 build of the Website kernel, never against a 10.x one.
       The two reasons the 10.x line had a floor are both inside it: Components/DashboardApp.cs
       derives from Zonit.Extensions.Website.AppBase (absent before 10.0.0-preview.16, CS0246
@@ -77,8 +79,8 @@
       ProjectReference, so an ordinary local build does not tell you whether they resolve — to
       exercise them, build with -p:IsZonitSdkWorkspace=false.
     -->
-    <PackageVersion Include="Zonit.Extensions.Website" Version="11.0.0-preview.1" />
-    <PackageVersion Include="Zonit.Extensions.Website.MudBlazor" Version="11.0.0-preview.1" />
+    <PackageVersion Include="Zonit.Extensions.Website" Version="11.0.0-preview.4" />
+    <PackageVersion Include="Zonit.Extensions.MudBlazor" Version="11.0.0-preview.4" />
     <!--
       Zonit.Messaging moves to 11.x in lockstep too. The workspace substitutes a ProjectReference
       for Tasks.Abstractions and the packed nuspec then reports the referenced project's version,

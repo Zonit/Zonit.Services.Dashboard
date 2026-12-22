@@ -37,14 +37,14 @@
   <ItemGroup Condition="'$(IsZonitSdkWorkspace)' == 'true'">
     <!-- Zonit.Extensions.Website transitively pulls in Auth, Cultures, Organizations, Projects, Tenants. -->
     <ProjectReference Include="..\..\..\..\Extensions\Zonit.Extensions\Source\Zonit.Extensions.Website\Zonit.Extensions.Website.csproj" />
-    <ProjectReference Include="..\..\..\..\Extensions\Zonit.Extensions\Source\Zonit.Extensions.Website.MudBlazor\Zonit.Extensions.Website.MudBlazor.csproj" />
+    <ProjectReference Include="..\..\..\..\Extensions\Zonit.Extensions\Source\Zonit.Extensions.MudBlazor\Zonit.Extensions.MudBlazor.csproj" />
     <ProjectReference Include="..\..\..\Zonit.Services.EventMessage\Source\Zonit.Messaging.Tasks.Abstractions\Zonit.Messaging.Tasks.Abstractions.csproj" />
   </ItemGroup>
 
   <!-- Production Mode: PackageReference -->
   <ItemGroup Condition="'$(IsZonitSdkWorkspace)' != 'true'">
     <PackageReference Include="Zonit.Extensions.Website" />
-    <PackageReference Include="Zonit.Extensions.Website.MudBlazor" />
+    <PackageReference Include="Zonit.Extensions.MudBlazor" />
     <PackageReference Include="Zonit.Messaging.Tasks.Abstractions" />
   </ItemGroup>
 

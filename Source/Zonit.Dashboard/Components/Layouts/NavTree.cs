@@ -27,7 +27,7 @@ internal static class NavTree
     /// slashes removed — the form the <c>UrlPath</c>-derived hrefs are comparable to.
     /// </summary>
     /// <remarks>
-    /// Base-relative, not absolute: nav hrefs go through <see cref="UrlPathRendering.ToHref"/>
+    /// Base-relative, not absolute: nav hrefs go through <see cref="UrlPathRendering.ToHref(UrlPath)"/>
     /// and are therefore relative to <c>&lt;base href&gt;</c>. Comparing them against an
     /// absolute path would never match on a non-root mount such as <c>/docs</c>.
     /// </remarks>
